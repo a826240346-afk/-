@@ -1,0 +1,49 @@
+<import src="../../templates/employee-nav.wxml" />
+<view class="source-page with-footer">
+  <view class="source-header">
+    <view class="system-gap" style="height:{{headerInset}}px"></view>
+    <view class="source-bar">
+      <view class="icon-circle avatar-large">{{avatar}}</view>
+      <view class="source-row-main"><view class="source-title">{{name || '我的'}} · 现场巡检员</view><text class="source-note">{{tenant}}{{project ? ' · ' + project : ''}}</text></view>
+      <view class="source-pill">V{{version}}</view>
+    </view>
+  </view>
+  <view class="source-body">
+    <view class="source-section">
+      <view class="source-h2">个人与项目概览</view>
+      <view class="overview-row">
+        <view class="source-card"><text class="fine-text">本月巡检完成</text><text class="number blue">{{monthly}} 次</text></view>
+        <view class="source-card"><text class="fine-text">我的任务闭环率</text><text class="number">{{closureRate}}</text></view>
+      </view>
+    </view>
+    <view class="source-section">
+      <view class="source-h2">账号与系统设置</view>
+      <view class="settings-list">
+        <view class="source-setting" aria-role="button" bindtap="attendance"><image class="source-icon" src="/icons/todo.png" />我的工地考勤<view class="chevron"></view></view>
+        <view class="source-setting" aria-role="button" data-mode="password" bindtap="switchMode"><image class="source-icon" src="/icons/lock.png" />修改登录密码<view class="chevron"></view></view>
+        <view class="source-setting" aria-role="button" data-mode="feedback" bindtap="switchMode"><image class="source-icon" src="/icons/message.png" />意见反馈与进度查询<view class="chevron"></view></view>
+        <view class="source-setting danger-text" aria-role="button" bindtap="logout"><image class="source-icon" src="/icons/logout.png" />退出登录<view class="chevron"></view></view>
+      </view>
+    </view>
+    <view wx:if="{{mode || error}}" class="source-card">
+      <block wx:if="{{mode === 'password'}}">
+        <view class="field"><text class="label">当前密码</text><input password value="{{current}}" data-key="current" bindinput="edit" maxlength="128" /></view>
+        <view class="field"><text class="label">新密码</text><input password value="{{password}}" data-key="password" bindinput="edit" maxlength="128" placeholder="至少 10 个字符" /></view>
+      </block>
+      <view wx:if="{{mode === 'feedback'}}" class="field">
+        <text class="label">反馈内容</text><textarea value="{{message}}" data-key="message" maxlength="2000" bindinput="edit" />
+      </view>
+      <view wx:if="{{error}}" class="error">{{error}}</view>
+      <button wx:if="{{mode}}" class="source-button" loading="{{busy}}" disabled="{{busy}}" bindtap="save">保存</button>
+    </view>
+    <block wx:if="{{mode === 'feedback'}}">
+      <view class="source-h2">我的反馈</view>
+      <view wx:for="{{items}}" wx:key="id" class="source-card">
+        <view class="fine-text">{{item.date}} · {{item.reply ? '已回复' : '待回复'}}</view>
+        <view class="line">{{item.message}}</view><view wx:if="{{item.reply}}">平台回复 · {{item.reply}}</view>
+      </view>
+    </block>
+    <view wx:if="{{notes}}" class="source-card"><view class="source-h2">现场端版本说明</view><view>{{notes}}</view></view>
+  </view>
+  <template is="employee-nav" data="{{items:navItems, selected:'我的'}}" />
+</view>

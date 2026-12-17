@@ -1,0 +1,50 @@
+<view class="screen">
+  <view class="source-card">
+    <picker range="{{projects}}" range-key="name" value="{{project}}" data-key="project" bindchange="pick">
+      <view class="row"><text class="strong source-truncate">{{projects[project].name}}</text><text class="source-link">选择项目</text></view>
+    </picker>
+    <view class="range">
+      <picker mode="date" value="{{start}}" data-key="start" bindchange="pick"><view class="picker">{{start}}</view></picker>
+      <text class="fine-text">至</text>
+      <picker mode="date" value="{{end}}" data-key="end" bindchange="pick"><view class="picker">{{end}}</view></picker>
+    </view>
+    <view wx:if="{{rangeError}}" class="error">{{rangeError}}</view>
+    <button class="source-button" bindtap="search" disabled="{{busy}}" loading="{{busy}}">查询我的考勤</button>
+  </view>
+  <view wx:if="{{error}}" class="source-card"><view class="error">{{error}}</view><button class="source-link" bindtap="load">重试</button></view>
+  <view wx:if="{{loaded && projects.length===1}}" class="empty">尚未关联闸机员工编号，请联系项目管理员。</view>
+  <block wx:elif="{{loaded}}">
+    <view class="source-card">
+      <view class="fine-text">{{summary}}</view>
+      <view class="row result">
+        <view><text class="fine-text">累计在场时长</text><text class="number">{{hours}}</text></view>
+        <view><text class="fine-text">出勤天数</text><text class="number">{{days}}</text></view>
+        <view><text class="fine-text">打卡次数</text><text class="number">{{count}}</text></view>
+      </view>
+      <view class="fine-text">按北京时间统计完整进出记录，跨日分开累计。缺漏或异常请联系项目管理员核对。</view>
+    </view>
+    <view class="auth-tabs">
+      <button class="source-tab {{tab==='按日汇总'?'selected':''}}" data-tab="按日汇总" bindtap="changeTab">按日汇总</button>
+      <button class="source-tab {{tab==='待核对'?'selected':''}}" data-tab="待核对" bindtap="changeTab">待核对 {{issues.length}}</button>
+      <button class="source-tab {{tab==='打卡明细'?'selected':''}}" data-tab="打卡明细" bindtap="changeTab">打卡明细</button>
+    </view>
+    <view class="source-card">
+      <block wx:if="{{tab==='按日汇总'}}">
+        <view wx:for="{{daily}}" wx:key="index" class="entry">
+          <view class="row"><text class="strong">{{item.day}}</text><text class="badge">{{item.time}}</text></view>
+          <view class="fine-text line">{{item.project}} · {{item.visits}} 段<text wx:if="{{item.manual}}"> · 含补录 {{item.manual}} 段</text></view>
+        </view>
+        <view wx:if="{{!daily.length}}" class="empty">暂无完整进出记录</view>
+      </block>
+      <block wx:else>
+        <view class="fine-text" wx:if="{{tab==='打卡明细' && count>events.length}}">仅显示最近 200 条打卡记录</view>
+        <view wx:for="{{tab==='待核对'?issues:events}}" wx:key="index" class="entry">
+          <view class="row"><text class="strong">{{item.time}}</text><text class="badge">{{item.direction}}</text></view>
+          <view class="fine-text line">{{item.project}}</view>
+          <text wx:if="{{item.reason}}" class="badge status-warn">{{item.reason}}</text>
+        </view>
+        <view wx:if="{{tab==='待核对'?!issues.length:!events.length}}" class="empty">暂无{{tab}}记录</view>
+      </block>
+    </view>
+  </block>
+</view>

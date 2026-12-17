@@ -1,0 +1,46 @@
+<view class="source-page">
+  <view class="source-header">
+    <view class="system-gap" style="height:{{headerInset}}px"></view>
+    <view class="source-auth">
+      <view class="brand-tile"><image class="source-icon" src="/icons/brand.png" /></view>
+      <view class="hero-title">智慧营建现场端</view>
+      <text class="hero-note">工程质量、安全巡检与实测实量移动工作台</text>
+    </view>
+  </view>
+  <view class="source-body">
+    <view wx:if="{{editingServer}}" class="source-card auth-card">
+      <view class="row"><text class="strong">开发版服务地址</text>
+        <button class="source-link" bindtap="toggleServer" disabled="{{busy}}">取消</button></view>
+      <view class="field">
+        <input data-key="server" value="{{server}}" placeholder="http://192.168.1.10:8766" bindinput="edit" bindconfirm="saveServer" disabled="{{busy}}" maxlength="260" />
+      </view>
+      <view class="fine-text line">真机请填写同一局域网内电脑的服务地址。仅使用管理员提供的可信地址，HTTP 连接仅供内网调试。</view>
+      <button class="source-link line" bindtap="useDefault" disabled="{{busy}}">填入默认地址</button>
+      <view wx:if="{{serverError}}" class="error">{{serverError}}</view>
+      <button class="source-button" bindtap="saveServer" loading="{{busy}}" disabled="{{busy}}">测试并保存</button>
+    </view>
+    <view wx:else class="source-card auth-card">
+      <view class="auth-tabs">
+        <button class="source-tab selected">账号登录</button>
+        <button class="source-tab" bindtap="registration">企业注册</button>
+      </view>
+      <view class="field"><text class="label">手机号 / 企业工号</text>
+        <input data-key="account" value="{{account}}" placeholder="请输入手机号或企业账号" bindinput="edit" maxlength="64" /></view>
+      <view class="field"><text class="label">登录密码</text>
+        <input data-key="password" value="{{password}}" password placeholder="请输入密码" bindinput="edit" bindconfirm="signIn" maxlength="128" /></view>
+      <view class="row field">
+        <checkbox-group bindchange="rememberAccount">
+          <label class="remember fine-text"><checkbox value="enabled" checked="{{remember}}" />记住企业账号</label>
+        </checkbox-group>
+        <button class="source-link" bindtap="forgotPassword">忘记密码？</button>
+      </view>
+      <view wx:if="{{error}}" class="error">{{error}}</view>
+      <button class="source-button" bindtap="signIn" loading="{{busy}}" disabled="{{busy}}">登录智慧营建</button>
+    </view>
+    <view wx:if="{{canConfigure && !editingServer}}" class="row">
+      <text class="fine-text source-truncate">{{origin}}</text>
+      <button class="source-link" bindtap="toggleServer" disabled="{{busy}}">切换服务</button>
+    </view>
+  </view>
+  <view class="auth-foot">使用企业分配的现场员工账号登录</view>
+</view>

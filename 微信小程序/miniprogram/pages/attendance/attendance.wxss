@@ -1,0 +1,9 @@
+.range { display: flex; gap: 12rpx; align-items: center; margin: 24rpx 0; }
+.range picker { flex: 1; }
+.range .picker { text-align: center; font-size: 26rpx; }
+.result { margin: 26rpx 0; }
+.result .number { color: #215BBF; font-weight: 650; margin-top: 6rpx; }
+.auth-tabs { margin-bottom: 18rpx; }
+.entry { padding: 16rpx 0; border-bottom: 1rpx solid #E6ECF3; }
+.entry:last-child { border-bottom: none; }
+.source-card .source-button { width: 100% !important; }

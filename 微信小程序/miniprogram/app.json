@@ -1,0 +1,19 @@
+{
+  "pages": [
+    "pages/login/login",
+    "pages/home/home",
+    "pages/task/task",
+    "pages/submit/submit",
+    "pages/profile/profile",
+    "pages/new-task/new-task",
+    "pages/attendance/attendance",
+    "pages/registration/registration"
+  ],
+  "window": {
+    "navigationBarTitleText": "智慧营建",
+    "navigationBarBackgroundColor": "#2866D9",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#F4F7FB"
+  },
+  "style": "v2"
+}

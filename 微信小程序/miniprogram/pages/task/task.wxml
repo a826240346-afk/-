@@ -1,0 +1,65 @@
+<view class="source-page {{actions.length ? 'with-footer' : ''}}">
+  <view class="source-header">
+    <view class="system-gap" style="height:{{headerInset}}px"></view>
+    <view class="source-bar">
+      <view class="icon-circle" bindtap="back" aria-role="button" aria-label="返回待办"><image class="source-icon" src="/icons/back.png" /></view>
+      <view class="source-row-main"><view class="source-title">{{screenTitle}}</view><text wx:if="{{task}}" class="source-note">{{task.location}}</text></view>
+      <view wx:if="{{task}}" class="source-pill">#{{task.id}}</view>
+    </view>
+  </view>
+  <view class="source-body">
+    <view wx:if="{{busy}}" class="empty">正在加载任务…</view>
+    <view wx:if="{{error}}" class="error">{{error}}<button class="source-link" bindtap="load">重新同步</button></view>
+    <block wx:if="{{task}}">
+      <view class="source-card">
+        <view class="row">
+          <text class="badge {{task.past ? 'status-late' : (task.status === '已销项' ? 'status-pass' : 'status-warn')}}">{{task.status}}</text>
+          <text class="card-code">截止 {{task.deadlineText}}</text>
+        </view>
+        <view class="todo-title">{{task.title}}</view>
+        <view class="fine-text line">{{task.project}} · {{task.kind}}</view>
+        <view class="detail-belt">
+          <view><text class="fine-text">检查部位</text><view>{{task.location}}</view></view>
+          <view><text class="fine-text">责任人</text><view>{{task.assignee}}</view></view>
+        </view>
+      </view>
+      <view wx:if="{{task.instruction || recordFields.length || task.checklist.length}}" class="source-card">
+        <view class="source-h2">检查要求与档案</view>
+        <view wx:if="{{task.instruction}}" class="review-note">{{task.instruction}}</view>
+        <view wx:for="{{recordFields}}" wx:key="label" class="line">{{item.label}} · {{item.value}}</view>
+        <view wx:for="{{task.checklist}}" wx:key="*this" class="line fine-text">{{index+1}}. {{item}}</view>
+      </view>
+      <view wx:if="{{showEvidence}}" class="source-card">
+        <view class="row source-h2"><text>整改回复与影像留证</text><text class="source-link">已上传 {{photoCount}} 张</text></view>
+        <view class="review-note">{{rectification || '暂无整改回复'}}</view>
+        <view class="photo-panel">
+          <button class="photo-tile" data-id="{{beforePhoto.id}}" disabled="{{!beforePhoto.id}}" bindtap="preview">
+            <image class="source-icon" src="/icons/review-camera.png" />{{beforePhoto.id ? '整改前 · ' + beforePhoto.clock : '暂无整改前照片'}}
+          </button>
+          <button class="photo-tile tonal" data-id="{{afterPhoto.id}}" disabled="{{!afterPhoto.id}}" bindtap="preview">
+            <image class="source-icon" src="/icons/verified.png" />{{afterPhoto.id ? '整改后 · ' + afterPhoto.clock : '暂无整改后照片'}}
+          </button>
+        </view>
+      </view>
+      <view class="source-card">
+        <view class="source-h2">流转记录</view>
+        <view wx:for="{{events}}" wx:key="id" wx:for-item="event" class="event-row">
+          <view class="strong">{{event.action}} · {{event.name}}</view>
+          <view class="fine-text line">{{event.time}}</view>
+          <view wx:if="{{event.note}}" class="review-note">{{event.note}}</view>
+          <view wx:for="{{event.spec.checklist}}" wx:key="item" class="line">{{item.item}} · {{item.result}}</view>
+          <view wx:if="{{event.measurement}}" class="line">{{event.measuredText}} · 允许偏差 ±{{event.measurement.tolerance}} mm · 超差 {{event.measurement.hotspots}} 点</view>
+          <view wx:if="{{event.spec.quantity}}" class="line">{{event.spec.date}} 退场 {{event.spec.quantity}}</view>
+          <view wx:if="{{event.spec.previous}}" class="line">{{event.spec.previous}}（#{{event.spec.previous_id}}）移交至 {{event.spec.assigned}}（#{{event.spec.assigned_id}}）</view>
+          <view wx:if="{{event.spec.delivery_to}}" class="line">接收单位 · {{event.spec.delivery_to}}</view>
+          <button wx:if="{{event.has_photo}}" class="source-button outline" size="mini" data-id="{{event.id}}" bindtap="preview">查看现场照片</button>
+        </view>
+      </view>
+    </block>
+  </view>
+  <view wx:if="{{actions.length}}" class="source-footer">
+    <view class="actions">
+      <button wx:for="{{actions}}" wx:key="name" class="source-button {{index > 0 ? 'outline' : ''}}" data-action="{{item.name}}" bindtap="useAction">{{item.label}}</button>
+    </view>
+  </view>
+</view>

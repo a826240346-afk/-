@@ -1,0 +1,9 @@
+<template name="employee-nav">
+  <view class="source-nav">
+    <view wx:for="{{items}}" wx:key="key" class="nav-tab {{item.key === selected ? 'active' : ''}}"
+      aria-role="button" aria-label="{{item.label}}" data-tab="{{item.key}}" bindtap="chooseTab" hover-class="nav-pressed">
+      <image class="source-icon" src="/icons/{{item.icon}}.png" />
+      <text>{{item.label}}</text>
+    </view>
+  </view>
+</template>

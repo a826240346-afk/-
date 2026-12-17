@@ -1,0 +1,73 @@
+<view class="source-page with-footer">
+  <view class="source-header">
+    <view class="system-gap" style="height:{{headerInset}}px"></view>
+    <view class="source-bar">
+      <view class="icon-circle" bindtap="back" aria-role="button" aria-label="返回任务"><image class="source-icon" src="/icons/back.png" /></view>
+      <view class="source-row-main">
+        <view class="source-title">{{screenTitle}}</view>
+        <text wx:if="{{location}}" class="source-note">{{location}}</text>
+      </view>
+      <view wx:if="{{checks.length}}" class="source-pill">{{selectedCount}}/{{checks.length}} 项</view>
+      <view wx:elif="{{measurement}}" class="source-pill">{{showTolerance ? '手动录入' : '爆点复测'}}</view>
+    </view>
+  </view>
+  <view class="source-body">
+    <view wx:if="{{error}}" class="error">{{error}}</view>
+    <button wx:if="{{stale}}" class="source-button tonal" bindtap="back">返回详情查看最新进度</button>
+    <view wx:if="{{!ready && !error}}" class="empty">正在读取任务…</view>
+    <block wx:if="{{ready}}">
+      <block wx:if="{{measurement}}">
+        <view class="source-card">
+          <view class="row">
+            <text class="strong">{{title}}</text>
+            <view class="point-standard">标准 ±
+              <input wx:if="{{showTolerance}}" type="digit" value="{{tolerance}}" data-key="tolerance" bindinput="edit" />
+              <text wx:else>{{tolerance}}</text> mm
+            </view>
+          </view>
+          <view class="points">
+            <view wx:for="{{points}}" wx:key="index" class="point {{item.hot ? 'hot' : ''}}">
+              <text class="label">{{item.hot ? '爆点' : '测点'}} A{{item.index + 1}}</text>
+              <input value="{{item.value}}" data-index="{{item.index}}" bindinput="point" placeholder="mm" />
+            </view>
+          </view>
+          <view class="row photo-controls">
+            <button class="source-button tonal" bindtap="choosePhoto"><image class="source-icon" src="/icons/camera.png" />{{photoPath ? '更换爆点照片' : '爆点拍照'}}</button>
+          </view>
+          <view wx:if="{{photoPath}}">
+            <image class="photo" mode="aspectFit" src="{{photoPath}}" /><button class="source-link" size="mini" bindtap="removePhoto">移除照片</button>
+          </view>
+        </view>
+        <view wx:if="{{hasHotspot}}" class="source-card">
+          <view class="row"><text class="strong">爆点整改单</text><text class="badge status-warn">待提交</text></view>
+          <view class="fine-text line">{{showTolerance ? '本次记录包含超差测点，提交后进入待整改。' : '本次复测仍有超差测点，任务将保持待整改。'}}</view>
+        </view>
+      </block>
+      <block wx:elif="{{checks.length}}">
+        <view wx:for="{{checks}}" wx:key="index" class="source-card check-item">
+          <view class="row">
+            <text class="strong">{{item.label}}</text>
+            <picker class="{{item.value === '合格' ? 'pass' : (item.value === '不合格' ? 'issue' : '')}}" range="{{displayOutcomes}}" data-index="{{item.index}}" bindchange="check">
+              <view class="picker">{{item.value === '不合格' ? '记录问题' : (item.value || '选择结论')}}</view>
+            </picker>
+          </view>
+          <view wx:if="{{item.value === '不合格'}}" class="fine-text line">在下方说明中记录问题，可附现场照片。</view>
+        </view>
+      </block>
+      <button wx:if="{{measurement && showTolerance && !showNote}}" class="source-link" bindtap="toggleNote">添加实测说明</button>
+      <view wx:if="{{!measurement || showNote}}" class="source-card">
+        <view class="source-h2">{{measurement ? '补充说明' : (hasIssue ? '问题说明与影像留证' : '处理说明与影像留证')}}</view>
+        <textarea value="{{note}}" data-key="note" bindinput="edit" maxlength="2000" placeholder="填写现场情况" />
+        <block wx:if="{{!measurement}}">
+          <view wx:if="{{photoPath}}">
+            <image class="photo" mode="aspectFit" src="{{photoPath}}" /><button class="source-link" size="mini" bindtap="removePhoto">移除照片</button>
+          </view>
+          <button wx:else class="photo-tile tonal" bindtap="choosePhoto"><image class="source-icon" src="/icons/review-camera.png" />拍照或从相册选择</button>
+        </block>
+      </view>
+    </block>
+  </view>
+  <view wx:if="{{ready}}" class="source-footer">
+    <button class="source-button" bindtap="save" disabled="{{busy || stale || selectedCount < checks.length}}" loading="{{busy}}">{{submitText}}</button>
+  </view>
+</view>

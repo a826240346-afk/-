@@ -1,0 +1,29 @@
+<view class="screen">
+  <view class="source-card">
+    <view class="auth-tabs">
+      <button class="source-tab {{mode==='apply'?'selected':''}}" data-mode="apply" bindtap="choose">申请开通</button>
+      <button class="source-tab {{mode==='status'?'selected':''}}" data-mode="status" bindtap="choose">查询进度</button>
+    </view>
+    <block wx:if="{{mode==='apply'}}">
+      <view class="fine-text field">平台审核通过后，由企业管理员为现场员工分配账号。已开通的企业无需重复申请。</view>
+      <view class="field"><text class="label">企业名称</text><input maxlength="100" value="{{tenant}}" data-key="tenant" bindinput="edit" /></view>
+      <view class="field"><text class="label">首个项目名称</text><input maxlength="100" value="{{project}}" data-key="project" bindinput="edit" /></view>
+      <view class="field"><text class="label">联系人</text><input maxlength="50" value="{{name}}" data-key="name" bindinput="edit" /></view>
+      <view class="field"><text class="label">联系电话或邮箱</text><input maxlength="100" value="{{contact}}" data-key="contact" bindinput="edit" /></view>
+    </block>
+    <block wx:else>
+      <view wx:if="{{receipt}}" class="review-note field">
+        <view class="strong">申请已提交，请保存查询码</view>
+        <view class="line"><text user-select="true">{{receipt}}</text></view>
+        <button class="source-link" bindtap="copy">复制查询码</button>
+      </view>
+      <view class="field"><text class="label">申请查询码</text><input maxlength="64" disabled="{{busy}}" value="{{ticket}}" data-key="ticket" bindinput="edit" /></view>
+      <view wx:if="{{status}}" class="field">
+        <text class="badge">{{status}}</text><text class="fine-text"> {{reviewedAt}}</text>
+        <view class="line">{{reply}}</view>
+      </view>
+    </block>
+    <view wx:if="{{error}}" class="error">{{error}}</view>
+    <button class="button" bindtap="submit" disabled="{{busy}}" loading="{{busy}}">{{mode==='apply'?'提交申请':'查询进度'}}</button>
+  </view>
+</view>

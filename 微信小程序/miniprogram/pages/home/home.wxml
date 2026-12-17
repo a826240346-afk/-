@@ -1,0 +1,77 @@
+<import src="../../templates/employee-nav.wxml" />
+<view class="source-page with-footer">
+  <view class="source-header work-header">
+    <view class="system-gap" style="height:{{headerInset}}px"></view>
+    <view class="source-bar">
+      <view class="icon-circle">{{avatar}}</view>
+      <view class="source-row-main">
+        <picker range="{{projects}}" range-key="name" value="{{projectIndex}}" disabled="{{projects.length < 2}}" bindchange="pickProject">
+          <view class="source-title source-truncate">{{project || tenant || '智慧营建'}}{{projects.length > 1 ? ' ▾' : ''}}</view>
+        </picker>
+        <text class="source-note source-truncate">{{name}} · {{tenant || '现场巡检员'}}</text>
+      </view>
+      <view class="icon-circle bell" data-scope="预警" bindtap="switchScope" aria-role="button" aria-label="系统通知">
+        <image class="source-icon" src="/icons/bell.png" /><view wx:if="{{alerts.length}}" class="bell-dot"></view>
+      </view>
+    </view>
+    <view class="header-stats">
+      <view class="stat">待办事项<text class="number">{{pending}}</text></view>
+      <view class="stat">逾期预警<text class="number">{{late}}</text></view>
+      <view class="stat">待确认<text class="number">{{review}}</text></view>
+    </view>
+  </view>
+  <view class="source-body">
+    <view wx:if="{{error}}" class="source-card"><view class="error">{{error}}</view><button class="source-button tonal" bindtap="load">重试</button></view>
+    <view wx:if="{{scope !== '看板' && scope !== '预警'}}" class="source-section">
+      <view class="source-h2">现场作业入口</view>
+      <view class="work-grid">
+        <view wx:for="{{tiles}}" wx:key="kind" class="work-cell">
+          <view data-kind="{{item.kind}}" bindtap="filter" aria-role="button" aria-label="{{item.label}}" class="work-tile {{item.kind === category ? 'selected' : ''}}">
+            <view class="tile-icon"><image class="source-icon" src="/icons/{{item.icon}}.png" /></view>
+            <text>{{item.label}}</text>
+          </view>
+        </view>
+      </view>
+      <view wx:if="{{category === '工序验收' || category === '工作面移交'}}" class="todo-action">
+        <button class="source-button tonal" data-kind="{{category}}" bindtap="newTask">{{category === '工序验收' ? '发起工序报验' : '发起工作面移交'}}</button>
+      </view>
+      <view wx:if="{{!tiles.length && !busy && !error}}" class="fine-text">管理员尚未启用现场作业入口</view>
+    </view>
+    <block wx:if="{{scope === '预警'}}">
+      <view class="source-h2">站内预警</view>
+      <view wx:for="{{alerts}}" wx:key="task_id" class="source-card todo-card" data-id="{{item.task_id}}" bindtap="openTask">
+        <view class="row"><text class="strong">{{item.title}}</text><text class="badge status-late">{{item.level}}</text></view>
+        <view class="fine-text line">{{item.location}} · 截止 {{item.deadlineText}}</view>
+      </view>
+      <view wx:if="{{!alerts.length && !busy}}" class="empty">暂无预警</view>
+    </block>
+    <block wx:elif="{{scope === '看板'}}">
+      <view class="source-h2">个人任务概览</view>
+      <view class="overview-row">
+        <view class="source-card"><text class="fine-text">已销项</text><text class="number blue">{{closed}} 项</text></view>
+        <view class="source-card"><text class="fine-text">我的任务闭环率</text><text class="number">{{closureRate}}</text></view>
+      </view>
+      <view class="settings-list line">
+        <view class="source-setting" bindtap="attendance" aria-role="button"><image class="source-icon" src="/icons/todo.png" />我的工地考勤<view class="chevron"></view></view>
+      </view>
+    </block>
+    <block wx:else>
+      <view class="row source-h2">
+        <text>{{category || (scope === '待办' ? '待办与复验' : '我的业务台账')}}</text>
+        <text class="fine-text">共 {{total}} 项 · 逾期优先</text>
+      </view>
+      <input class="field" placeholder="搜索编号、任务名称、位置或状态" value="{{query}}" bindinput="search" maxlength="100" />
+      <view wx:for="{{visibleTasks}}" wx:key="id" class="source-card todo-card" data-id="{{item.id}}" bindtap="openTask" hover-class="todo-pressed">
+        <view class="row"><text class="card-code">#{{item.id}} · {{item.location}}</text>
+          <text class="badge {{item.past ? 'status-late' : (item.status === '已销项' ? 'status-pass' : 'status-warn')}}">{{item.past ? '已逾期' : item.status}}</text></view>
+        <view class="todo-title">{{item.title}}</view>
+        <view class="fine-text">{{item.project}} · 截止 {{item.deadlineShort}}</view>
+        <view class="todo-action"><button class="source-button {{item.taskAction === '查看任务' ? 'outline' : ''}}" data-id="{{item.id}}" catchtap="openTask">{{item.taskAction}}</button></view>
+      </view>
+      <view wx:if="{{!visibleTasks.length && !busy}}" class="empty">暂无任务</view>
+      <button wx:if="{{visibleTasks.length < total}}" class="source-button tonal" bindtap="more">查看更多</button>
+    </block>
+    <view wx:if="{{busy}}" class="empty">正在加载…</view>
+  </view>
+  <template is="employee-nav" data="{{items:navItems, selected:scope}}" />
+</view>

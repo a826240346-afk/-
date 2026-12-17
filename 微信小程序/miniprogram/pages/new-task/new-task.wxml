@@ -1,0 +1,24 @@
+<view class="screen">
+  <view wx:if="{{error}}" class="error">{{error}}</view>
+  <view wx:if="{{!ready && !error}}" class="empty">正在加载项目…</view>
+  <view wx:if="{{ready}}" class="card">
+    <view class="h2">{{kind === '工序验收' ? '发起工序报验' : '发起工作面移交'}}</view>
+    <view class="field"><text class="label">项目</text><picker range="{{projects}}" range-key="name" value="{{project}}" data-key="project" bindchange="pick"><view class="picker">{{projects[project].name}}</view></picker></view>
+    <view class="field"><text class="label">任务名称</text><input value="{{form.title}}" data-key="title" bindinput="edit" maxlength="150" /></view>
+    <view class="field"><text class="label">检查区域 / 楼栋</text><input value="{{form.location}}" data-key="location" bindinput="edit" maxlength="150" /></view>
+    <block wx:if="{{kind === '工序验收'}}">
+      <view class="field"><text class="label">工序名称</text><input value="{{form.process}}" data-key="process" bindinput="edit" maxlength="100" /></view>
+      <view class="field"><text class="label">施工段</text><input value="{{form.stage}}" data-key="stage" bindinput="edit" maxlength="100" /></view>
+    </block>
+    <block wx:else>
+      <view class="field"><text class="label">接收人</text><picker range="{{people}}" range-key="label" data-key="receiver" bindchange="pick"><view class="picker">{{receiver >= 0 ? people[receiver].label : '请选择'}}</view></picker></view>
+      <view class="field"><text class="label">移交范围</text><input value="{{form.handoff_scope}}" data-key="handoff_scope" bindinput="edit" maxlength="150" /></view>
+      <view class="field"><text class="label">完成情况</text><textarea value="{{form.completed}}" data-key="completed" bindinput="edit" maxlength="1000" /></view>
+      <view class="field"><text class="label">遗留问题清单</text><textarea value="{{form.punch_list}}" data-key="punch_list" bindinput="edit" maxlength="1500" placeholder="没有遗留问题时填写无" /></view>
+    </block>
+    <view class="field"><text class="label">截止日期（北京时间）</text><picker mode="date" value="{{date}}" data-key="date" bindchange="pick"><view class="picker">{{date}}</view></picker></view>
+    <view class="field"><text class="label">截止时间</text><picker mode="time" value="{{time}}" data-key="time" bindchange="pick"><view class="picker">{{time}}</view></picker></view>
+    <view class="field"><text class="label">补充说明（选填）</text><textarea value="{{form.instruction}}" data-key="instruction" bindinput="edit" maxlength="2000" /></view>
+    <button class="button" bindtap="save" disabled="{{busy}}" loading="{{busy}}">提交申请</button>
+  </view>
+</view>
